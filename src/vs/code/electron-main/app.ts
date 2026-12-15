@@ -389,7 +389,12 @@ export class CodeApplication extends Disposable {
 
 		const isAllowedVsCodeFileRequest = (details: Electron.OnBeforeRequestListenerDetails) => {
 			const frame = details.frame;
-			if (!frame || frame.isDestroyed() || !this.windowsMainService) {
+			if (!frame) {
+				// Web Worker requests are proxied through webRequest with no associated frame in
+				// Electron 45+ (electron/electron#55119); verify the browser-enforced initiator origin.
+				return details.webContentsId === undefined && details.initiatorOrigin === `${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}`;
+			}
+			if (frame.isDestroyed() || !this.windowsMainService) {
 				return false;
 			}
 
