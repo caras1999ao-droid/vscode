@@ -192,6 +192,13 @@ if (crashReporterDirectory) {
 
 if (!args.dev) {
 	app.setPath('userData', path.join(tmpdir(), `vscode-tests-${Date.now()}-${process.pid}`));
+	// Parallel test workers show overlapping windows on headless CI displays; prevent Chromium from
+	// throttling requestAnimationFrame and timers when a worker window is occluded.
+	app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+	app.commandLine.appendSwitch('disable-renderer-backgrounding');
+	if (process.platform === 'win32') {
+		app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+	}
 }
 
 function deserializeSuite(suite) {
